@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>conexões — vitlitteris</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lora:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F2ECE0;
+    --paper-deep: #E9E0CE;
+    --ink: #211B14;
+    --ink-soft: #5B5346;
+    --rule: #C9BFA8;
+    --gold: #9C7A3C;
+
+    --c1: #6B7257;  /* oliva */
+    --c1-soft: #DCE0CF;
+    --c2: #9C5B42;  /* terracota */
+    --c2-soft: #ECDAD0;
+    --c3: #44586B;  /* azul ardósia */
+    --c3-soft: #D8E0E6;
+    --c4: #6E3A44;  /* vinho */
+    --c4-soft: #E5D4D7;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Jost', sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:28px 16px 48px;
+  }
+
+  .frame{
+    width:100%;
+    max-width:520px;
+  }
+
+  header{
+    text-align:center;
+    margin-bottom:18px;
+    border-bottom:1px solid var(--rule);
+    padding-bottom:16px;
+  }
+  .masthead{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 4px;
+  }
+  h1{
+    font-family:'Lora', serif;
+    font-weight:600;
+    font-size:34px;
+    margin:0 0 6px;
+    letter-spacing:0.01em;
+  }
+  .subtitle{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:0;
+  }
+  .meta-row{
+    display:flex;
+    justify-content:center;
+    gap:18px;
+    margin-top:10px;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .meta-row span b{ color:var(--ink); font-weight:500; }
+
+  .instructions{
+    text-align:center;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:14px 0 18px;
+    line-height:1.5;
+  }
+
+  #board{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:8px;
+    margin-bottom:18px;
+  }
+
+  .tile{
+    background:var(--paper-deep);
+    border:1px solid var(--rule);
+    color:var(--ink);
+    font-family:'Jost', sans-serif;
+    font-size:11.5px;
+    font-weight:500;
+    letter-spacing:0.01em;
+    text-align:center;
+    padding:6px 4px;
+    min-height:72px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    user-select:none;
+    transition:transform .12s ease, background .15s ease, color .15s ease, border-color .15s ease;
+    line-height:1.25;
+    word-break:break-word;
+    hyphens:auto;
+  }
+  .tile:hover{ border-color:var(--ink-soft); }
+  .tile.selected{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+    transform:translateY(-2px);
+  }
+  .tile.shake{ animation: shake .35s; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    25%{ transform:translateX(-4px); }
+    75%{ transform:translateX(4px); }
+  }
+  .tile.solved-1{ background:var(--c1-soft); border-color:var(--c1); color:var(--c1); }
+  .tile.solved-2{ background:var(--c2-soft); border-color:var(--c2); color:var(--c2); }
+  .tile.solved-3{ background:var(--c3-soft); border-color:var(--c3); color:var(--c3); }
+  .tile.solved-4{ background:var(--c4-soft); border-color:var(--c4); color:var(--c4); }
+  .tile.fade-out{ opacity:0; transform:scale(0.9); }
+
+  .solved-row{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:8px;
+    margin-bottom:8px;
+  }
+  .solved-row .label{
+    grid-column: span 4;
+    font-family:'Lora', serif;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    text-align:center;
+    padding:5px 0;
+    margin-bottom:-2px;
+  }
+  .solved-row.row-1 .label{ color:var(--c1); }
+  .solved-row.row-2 .label{ color:var(--c2); }
+  .solved-row.row-3 .label{ color:var(--c3); }
+  .solved-row.row-4 .label{ color:var(--c4); }
+
+  .lives{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .life-dot{
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--ink);
+    transition:opacity .2s, background .2s;
+  }
+  .life-dot.used{ background:transparent; border:1px solid var(--rule); }
+
+  .controls{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+  }
+  button.action{
+    font-family:'Jost', sans-serif;
+    font-size:12.5px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    padding:10px 20px;
+    border:1px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    cursor:pointer;
+    border-radius:999px;
+    transition:background .15s, color .15s;
+  }
+  button.action:hover:not(:disabled){ background:var(--ink); color:var(--paper); }
+  button.action:disabled{ opacity:0.35; cursor:default; }
+  button.action.primary{ background:var(--ink); color:var(--paper); }
+  button.action.primary:hover{ opacity:0.85; }
+
+  .toast{
+    position:fixed;
+    top:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(-12px);
+    background:var(--ink);
+    color:var(--paper);
+    font-size:13px;
+    padding:9px 18px;
+    border-radius:6px;
+    opacity:0;
+    transition:opacity .25s, transform .25s;
+    pointer-events:none;
+    z-index:50;
+    letter-spacing:0.02em;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* Result panel */
+  #result{
+    display:none;
+    text-align:center;
+    border:1px solid var(--rule);
+    background:var(--paper-deep);
+    padding:26px 22px 22px;
+    margin-top:6px;
+    position:relative;
+  }
+  #result.show{ display:block; }
+  .stamp{
+    width:74px; height:74px;
+    border:2px solid var(--gold);
+    border-radius:50%;
+    margin:0 auto 14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transform:rotate(-8deg);
+    color:var(--gold);
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:11px;
+    text-align:center;
+    line-height:1.2;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+  }
+  .stamp.fail{ border-color:var(--c4); color:var(--c4); }
+  #result h2{
+    font-family:'Lora', serif;
+    font-size:22px;
+    margin:0 0 6px;
+  }
+  #result p.flavor{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:0 0 18px;
+    font-style:italic;
+    font-family:'Cormorant Garamond', serif;
+  }
+
+  .streak-display{
+    display:flex;
+    justify-content:center;
+    gap:28px;
+    margin:0 0 18px;
+  }
+  .streak-item{ text-align:center; }
+  .streak-num{
+    font-family:'Lora', serif;
+    font-size:30px;
+    font-weight:600;
+    display:block;
+    line-height:1;
+  }
+  .streak-label{
+    font-size:10.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+
+  .ribbon{
+    display:flex;
+    justify-content:center;
+    gap:4px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .ribbon .dot{
+    width:14px; height:14px;
+    border-radius:3px;
+  }
+
+  footer{
+    margin-top:30px;
+    text-align:center;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:0.04em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="frame">
+  <header>
+    <p class="masthead">vitlitteris</p>
+    <h1>conexões</h1>
+    <p class="subtitle">encontre os quatro grupos de quatro</p>
+    <div class="meta-row" id="metaRow"></div>
+  </header>
+
+  <p class="instructions">selecione quatro fichas que compartilham algo em comum, depois confirme o grupo.</p>
+
+  <div id="board"></div>
+  <div id="solvedArea"></div>
+
+  <div class="lives" id="lives"></div>
+
+  <div class="controls" id="controls">
+    <button class="action" id="shuffleBtn">embaralhar</button>
+    <button class="action" id="deselectBtn">limpar</button>
+    <button class="action primary" id="submitBtn" disabled>confirmar</button>
+  </div>
+
+  <div id="result">
+    <div class="stamp" id="stampEl">visto</div>
+    <h2 id="resultTitle">muito bem.</h2>
+    <p class="flavor" id="resultFlavor">"escrever é, ao mesmo tempo, decifrar."</p>
+    <div class="ribbon" id="ribbon"></div>
+    <div class="streak-display">
+      <div class="streak-item">
+        <span class="streak-num" id="currentStreakNum">0</span>
+        <span class="streak-label">sequência atual</span>
+      </div>
+      <div class="streak-item">
+        <span class="streak-num" id="bestStreakNum">0</span>
+        <span class="streak-label">melhor sequência</span>
+      </div>
+      <div class="streak-item">
+        <span class="streak-num" id="playedNum">0</span>
+        <span class="streak-label">jogados</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <footer>um jogo diário · vitlitteris</footer>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'vitlitteris_connections_v1';
+  const COLORS = [1,2,3,4];
+
+  let puzzle = null;
+  let tiles = []; // {word, color, solved}
+  let selected = [];
+  let mistakesUsed = 0;
+  const MAX_MISTAKES = 4;
+  let solvedColors = new Set();
+  let gameOver = false;
+
+  const boardEl = document.getElementById('board');
+  const solvedAreaEl = document.getElementById('solvedArea');
+  const livesEl = document.getElementById('lives');
+  const submitBtn = document.getElementById('submitBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const deselectBtn = document.getElementById('deselectBtn');
+  const toastEl = document.getElementById('toast');
+  const resultEl = document.getElementById('result');
+  const metaRow = document.getElementById('metaRow');
+
+  function todayStr(){
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,'0');
+    const day = String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function loadStreakData(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return { lastPlayedDate:null, lastCompletedDate:null, currentStreak:0, bestStreak:0, played:0, history:{} };
+  }
+  function saveStreakData(data){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(()=> toastEl.classList.remove('show'), 1600);
+  }
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  async function loadPuzzle(){
+    let data;
+    try{
+      const res = await fetch('puzzles.json', {cache:'no-store'});
+      data = await res.json();
+    }catch(e){
+      showToast('não foi possível carregar o quebra-cabeça.');
+      return;
+    }
+    const today = todayStr();
+    let found = data.puzzles.find(p => p.date === today);
+    if(!found){
+      // fallback: pick the most recent puzzle dated on/before today, else the last in list
+      const past = data.puzzles.filter(p => p.date <= today).sort((a,b)=> b.date.localeCompare(a.date));
+      found = past[0] || data.puzzles[data.puzzles.length-1];
+    }
+    puzzle = found;
+    initBoard();
+  }
+
+  function initBoard(){
+    tiles = [];
+    puzzle.categories.forEach(cat=>{
+      cat.words.forEach(w=>{
+        tiles.push({ word:w, color:cat.color, catName:cat.name, solved:false });
+      });
+    });
+    tiles = shuffle(tiles);
+    mistakesUsed = 0;
+    selected = [];
+    solvedColors = new Set();
+    gameOver = false;
+    resultEl.classList.remove('show');
+
+    metaRow.innerHTML = `<span>${formatDate(puzzle.date)}</span>`;
+
+    renderLives();
+    renderBoard();
+    checkAlreadyPlayedToday();
+  }
+
+  function formatDate(dStr){
+    const [y,m,d] = dStr.split('-').map(Number);
+    const date = new Date(y, m-1, d);
+    return date.toLocaleDateString('pt-BR', { day:'numeric', month:'long', year:'numeric' });
+  }
+
+  function renderLives(){
+    livesEl.innerHTML = '';
+    for(let i=0;i<MAX_MISTAKES;i++){
+      const dot = document.createElement('div');
+      dot.className = 'life-dot' + (i < mistakesUsed ? ' used' : '');
+      livesEl.appendChild(dot);
+    }
+  }
+
+  function renderBoard(){
+    boardEl.innerHTML = '';
+    solvedAreaEl.innerHTML = '';
+
+    // render solved rows first (grouped)
+    COLORS.forEach(color=>{
+      if(solvedColors.has(color)){
+        const cat = puzzle.categories.find(c=>c.color===color);
+        const row = document.createElement('div');
+        row.className = `solved-row row-${color}`;
+        const label = document.createElement('div');
+        label.className = 'label';
+        label.textContent = cat.name;
+        row.appendChild(label);
+        cat.words.forEach(w=>{
+          const t = document.createElement('div');
+          t.className = `tile solved-${color}`;
+          t.textContent = w;
+          row.appendChild(t);
+        });
+        solvedAreaEl.appendChild(row);
+      }
+    });
+
+    // remaining unsolved tiles
+    const remaining = tiles.filter(t=>!t.solved);
+    remaining.forEach(t=>{
+      const el = document.createElement('div');
+      el.className = 'tile';
+      if(selected.includes(t)) el.classList.add('selected');
+      el.textContent = t.word;
+      el.addEventListener('click', ()=> toggleTile(t, el));
+      boardEl.appendChild(el);
+    });
+
+    submitBtn.disabled = selected.length !== 4 || gameOver;
+    deselectBtn.disabled = selected.length === 0;
+    shuffleBtn.disabled = gameOver;
+  }
+
+  function toggleTile(t, el){
+    if(gameOver) return;
+    const idx = selected.indexOf(t);
+    if(idx >= 0){
+      selected.splice(idx,1);
+    } else {
+      if(selected.length >= 4) return;
+      selected.push(t);
+    }
+    renderBoard();
+  }
+
+  function deselectAll(){
+    selected = [];
+    renderBoard();
+  }
+
+  function shuffleBoard(){
+    const remaining = tiles.filter(t=>!t.solved);
+    const solvedTiles = tiles.filter(t=>t.solved);
+    tiles = solvedTiles.concat(shuffle(remaining));
+    renderBoard();
+  }
+
+  function submitGroup(){
+    if(selected.length !== 4 || gameOver) return;
+    const colors = selected.map(t=>t.color);
+    const allSame = colors.every(c=>c===colors[0]);
+
+    if(allSame){
+      selected.forEach(t=> t.solved = true);
+      solvedColors.add(colors[0]);
+      selected = [];
+      renderBoard();
+      if(solvedColors.size === 4){
+        finishGame(true);
+      } else {
+        showToast('grupo correto.');
+      }
+    } else {
+      mistakesUsed++;
+      renderLives();
+      // shake animation
+      const tileEls = Array.from(boardEl.querySelectorAll('.tile.selected'));
+      tileEls.forEach(el=> el.classList.add('shake'));
+      setTimeout(()=> tileEls.forEach(el=> el.classList.remove('shake')), 400);
+
+      // check for "one away"
+      const counts = {};
+      colors.forEach(c=> counts[c] = (counts[c]||0)+1);
+      const maxCount = Math.max(...Object.values(counts));
+      if(maxCount === 3){
+        showToast('quase lá.');
+      } else {
+        showToast('isso não combina.');
+      }
+
+      if(mistakesUsed >= MAX_MISTAKES){
+        // reveal remaining groups
+        revealAll();
+        finishGame(false);
+      }
+    }
+  }
+
+  function revealAll(){
+    COLORS.forEach(c=> solvedColors.add(c));
+    tiles.forEach(t=> t.solved = true);
+    selected = [];
+    renderBoard();
+  }
+
+  function checkAlreadyPlayedToday(){
+    const data = loadStreakData();
+    const today = puzzle.date;
+    if(data.history && data.history[today]){
+      // already played this puzzle date — restore completed state
+      const rec = data.history[today];
+      if(rec.completed){
+        revealAll();
+      }
+      gameOver = true;
+      renderBoard();
+      showFinalPanel(rec.won, true);
+    }
+  }
+
+  function finishGame(won){
+    gameOver = true;
+    const data = loadStreakData();
+    const today = puzzle.date;
+
+    if(!data.history) data.history = {};
+    if(!data.history[today]){
+      data.played = (data.played||0) + 1;
+
+      if(won){
+        // streak continues only if yesterday or this is first play, otherwise resets then starts at 1
+        const prevDate = data.lastCompletedDate;
+        if(prevDate && isYesterday(prevDate, today)){
+          data.currentStreak = (data.currentStreak||0) + 1;
+        } else {
+          data.currentStreak = 1;
+        }
+        data.lastCompletedDate = today;
+        data.bestStreak = Math.max(data.bestStreak||0, data.currentStreak);
+      } else {
+        data.currentStreak = 0;
+      }
+
+      data.history[today] = { won, completed:true, mistakes:mistakesUsed };
+      data.lastPlayedDate = today;
+      saveStreakData(data);
+    }
+
+    showFinalPanel(won, false);
+  }
+
+  function isYesterday(prevDate, todayDate){
+    const [py,pm,pd] = prevDate.split('-').map(Number);
+    const [ty,tm,td] = todayDate.split('-').map(Number);
+    const p = new Date(py,pm-1,pd);
+    const t = new Date(ty,tm-1,td);
+    const diff = Math.round((t-p)/(1000*60*60*24));
+    return diff === 1;
+  }
+
+  function showFinalPanel(won, alreadyPlayed){
+    const data = loadStreakData();
+    document.getElementById('currentStreakNum').textContent = data.currentStreak||0;
+    document.getElementById('bestStreakNum').textContent = data.bestStreak||0;
+    document.getElementById('playedNum').textContent = data.played||0;
+
+    const stampEl = document.getElementById('stampEl');
+    const titleEl = document.getElementById('resultTitle');
+    const flavorEl = document.getElementById('resultFlavor');
+    const ribbonEl = document.getElementById('ribbon');
+
+    ribbonEl.innerHTML = '';
+    const rec = data.history[puzzle.date];
+    const mistakes = rec ? rec.mistakes : mistakesUsed;
+    // show ribbon of attempt: green dot per correct group order is complex; show mistake markers instead
+    for(let i=0;i<MAX_MISTAKES;i++){
+      const dot = document.createElement('div');
+      dot.className = 'dot';
+      dot.style.background = i < mistakes ? 'var(--c4)' : 'var(--c1)';
+      ribbonEl.appendChild(dot);
+    }
+
+    if(won){
+      stampEl.classList.remove('fail');
+      stampEl.textContent = 'lido';
+      titleEl.textContent = alreadyPlayed ? 'você já decifrou hoje.' : 'muito bem.';
+      flavorEl.textContent = '"escrever é, ao mesmo tempo, decifrar."';
+    } else {
+      stampEl.classList.add('fail');
+      stampEl.textContent = 'incompleto';
+      titleEl.textContent = alreadyPlayed ? 'capítulo de hoje, encerrado.' : 'não foi hoje.';
+      flavorEl.textContent = '"há coisas que só se entendem depois."';
+    }
+
+    resultEl.classList.add('show');
+  }
+
+  submitBtn.addEventListener('click', submitGroup);
+  deselectBtn.addEventListener('click', deselectAll);
+  shuffleBtn.addEventListener('click', shuffleBoard);
+
+  loadPuzzle();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "puzzles": [
+    {
+      "date": "2026-06-18",
+      "categories": [
+        {
+          "name": "OBRAS DE CLARICE",
+          "color": 1,
+          "words": ["A HORA DA ESTRELA", "AGUA VIVA", "PERTO DO CORACAO SALVAGEM", "A PAIXAO SEGUNDO G.H."]
+        },
+        {
+          "name": "SINONIMOS DE SAUDADE",
+          "color": 2,
+          "words": ["NOSTALGIA", "MELANCOLIA", "ANSEIO", "FALTA"]
+        },
+        {
+          "name": "PALAVRAS COM 'LIVRO'",
+          "color": 3,
+          "words": ["LIVRARIA", "LIVRETO", "LIVRESCO", "LIVRO-CAIXA"]
+        },
+        {
+          "name": "TERMOS DE DIREITO ADMINISTRATIVO",
+          "color": 4,
+          "words": ["SUPREMACIA", "DISCRICIONARIEDADE", "VINCULACAO", "AUTOTUTELA"]
+        }
+      ]
+    }
+  ]
+}
